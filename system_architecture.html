@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>温室智能监控系统 - 总体架构图</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: linear-gradient(135deg, #1a1c3d 0%, #101522 100%);
+            padding: 40px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid rgba(100, 200, 255, 0.2);
+            box-shadow: 0 20px 60px rgba(0, 100, 200, 0.3);
+            max-width: 1400px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #00d4ff;
+            font-size: 32px;
+            margin-bottom: 40px;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+            letter-spacing: 4px;
+        }
+
+        .architecture {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .layer {
+            display: flex;
+            gap: 20px;
+            align-items: stretch;
+            justify-content: center;
+        }
+
+        .layer-title {
+            background: linear-gradient(135deg, #00d4ff, #0066cc);
+            color: white;
+            padding: 10px 30px;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 0 auto 15px;
+            display: inline-block;
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.4);
+        }
+
+        .box {
+            background: linear-gradient(135deg, rgba(30, 60, 100, 0.9), rgba(20, 40, 80, 0.95));
+            border: 2px solid #00d4ff;
+            border-radius: 15px;
+            padding: 25px 30px;
+            color: white;
+            text-align: center;
+            flex: 1;
+            min-width: 200px;
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 212, 255, 0.4);
+            border-color: #00ff88;
+        }
+
+        .box h3 {
+            font-size: 16px;
+            color: #00ff88;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.3);
+            padding-bottom: 10px;
+        }
+
+        .box p {
+            font-size: 13px;
+            color: #b8d4e8;
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+
+        .connector {
+            width: 100%;
+            height: 30px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .connector-line {
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(to bottom, #00d4ff, #00ff88);
+        }
+
+        .arrow {
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-top: 12px solid #00ff88;
+            position: absolute;
+            bottom: 0;
+        }
+
+        .sensor-icons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .sensor-icon {
+            background: rgba(0, 212, 255, 0.2);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            border: 1px solid rgba(0, 212, 255, 0.4);
+        }
+
+        .camera-box {
+            background: linear-gradient(135deg, rgba(100, 50, 150, 0.9), rgba(50, 20, 80, 0.95));
+            border-color: #ff66ff;
+        }
+
+        .camera-box:hover {
+            border-color: #ff88ff;
+            box-shadow: 0 15px 40px rgba(255, 102, 255, 0.4);
+        }
+
+        .camera-box h3 {
+            color: #ff88ff;
+        }
+
+        .ai-box {
+            background: linear-gradient(135deg, rgba(50, 150, 100, 0.9), rgba(20, 80, 50, 0.95));
+            border-color: #00ff88;
+        }
+
+        .ai-box:hover {
+            border-color: #44ffaa;
+            box-shadow: 0 15px 40px rgba(0, 255, 136, 0.4);
+        }
+
+        .ai-box h3 {
+            color: #44ffaa;
+        }
+
+        .save-btn {
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        button {
+            background: linear-gradient(135deg, #00d4ff, #0066cc);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 30px rgba(0, 212, 255, 0.6);
+        }
+
+        .note {
+            text-align: center;
+            color: #88aacc;
+            font-size: 13px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏠 温室智能监控系统 - 总体架构图</h1>
+        
+        <div class="architecture">
+            <!-- 用户层 -->
+            <div style="text-align: center;">
+                <span class="layer-title">👤 用户层</span>
+            </div>
+            <div class="layer">
+                <div class="box">
+                    <h3>🖥️ Web浏览器</h3>
+                    <p>实时数据监控</p>
+                    <p>AI分析报告</p>
+                    <p>执行器远程控制</p>
+                    <p>视频监控预览</p>
+                    <p>全屏展示模式</p>
+                </div>
+            </div>
+
+            <div class="connector">
+                <div class="connector-line"></div>
+                <div class="arrow"></div>
+            </div>
+
+            <!-- 应用层 -->
+            <div style="text-align: center;">
+                <span class="layer-title">💻 应用层</span>
+            </div>
+            <div class="layer">
+                <div class="box">
+                    <h3>🌐 Flask Web服务</h3>
+                    <p>RESTful API接口</p>
+                    <p>用户登录认证</p>
+                    <p>模板渲染服务</p>
+                    <p>会话管理</p>
+                </div>
+                <div class="box camera-box">
+                    <h3>📹 Node.js流媒体服务</h3>
+                    <p>RTSP视频接收</p>
+                    <p>FFmpeg转码处理</p>
+                    <p>WebSocket推流</p>
+                    <p>客户端连接管理</p>
+                </div>
+                <div class="box ai-box">
+                    <h3>🧠 AI智能分析</h3>
+                    <p>DeepSeek API调用</p>
+                    <p>环境数据分析</p>
+                    <p>种植建议生成</p>
+                    <p>风险预警评估</p>
+                </div>
+            </div>
+
+            <div class="connector">
+                <div class="connector-line"></div>
+                <div class="arrow"></div>
+            </div>
+
+            <!-- 平台层 -->
+            <div style="text-align: center;">
+                <span class="layer-title">☁️ 平台层</span>
+            </div>
+            <div class="layer">
+                <div class="box">
+                    <h3>🔗 NLE Cloud云平台</h3>
+                    <p>设备接入管理</p>
+                    <p>传感器数据存储</p>
+                    <p>远程控制指令下发</p>
+                    <p>HTTP API接口</p>
+                </div>
+                <div class="box">
+                    <h3>🔄 离线降级处理</h3>
+                    <p>云平台状态检测</p>
+                    <p>超时判定机制</p>
+                    <p>本地Modbus备用</p>
+                    <p>全零数据判断</p>
+                </div>
+            </div>
+
+            <div class="connector">
+                <div class="connector-line"></div>
+                <div class="arrow"></div>
+            </div>
+
+            <!-- 设备层 -->
+            <div style="text-align: center;">
+                <span class="layer-title">🔧 设备层</span>
+            </div>
+            <div class="layer">
+                <div class="box">
+                    <h3>📊 NLE物联网网关</h3>
+                    <p>Modbus TCP协议</p>
+                    <p>RS485总线通信</p>
+                    <p>数据采集转发</p>
+                    <p>设备联动控制</p>
+                </div>
+                <div class="box camera-box">
+                    <h3>🎥 TP-LINK网络摄像机</h3>
+                    <p>RTSP视频流输出</p>
+                    <p>2304×1296分辨率</p>
+                    <p>H.265视频编码</p>
+                    <p>4mm焦距镜头</p>
+                </div>
+            </div>
+
+            <div class="connector">
+                <div class="connector-line"></div>
+                <div class="arrow"></div>
+            </div>
+
+            <!-- 感知/执行层 -->
+            <div style="text-align: center;">
+                <span class="layer-title">🌱 感知与执行层</span>
+            </div>
+            <div class="layer">
+                <div class="box">
+                    <h3>📡 传感器设备</h3>
+                    <div class="sensor-icons">
+                        <span class="sensor-icon">🌡️ 温度</span>
+                        <span class="sensor-icon">💧 湿度</span>
+                        <span class="sensor-icon">🔵 PM2.5</span>
+                        <span class="sensor-icon">💨 风速</span>
+                        <span class="sensor-icon">☀️ 光照</span>
+                        <span class="sensor-icon">🌡️ 大气压</span>
+                    </div>
+                </div>
+                <div class="box">
+                    <h3>⚙️ 执行器设备</h3>
+                    <div class="sensor-icons">
+                        <span class="sensor-icon">🌀 风机</span>
+                        <span class="sensor-icon">💡 路灯</span>
+                        <span class="sensor-icon">🚨 报警灯</span>
+                        <span class="sensor-icon">🚪 温室大门</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="save-btn">
+            <p class="note">💡 提示：在浏览器中按 F11 全屏后截图，或右键保存为图片即可插入论文</p>
+        </div>
+    </div>
+</body>
+</html>

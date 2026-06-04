@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 北繁智芯</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: url('/static/dongman.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+            font-family: "Microsoft Yahei", sans-serif;
+            min-height: 100vh;
+            background-color: rgba(10, 14, 39, 0.75);
+            background-blend-mode: darken;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-container {
+            background: rgba(25, 35, 70, 0.95);
+            border: 2px solid #00d4ff;
+            border-radius: 20px;
+            padding: 50px 40px;
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.4);
+            backdrop-filter: blur(10px);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+        }
+
+        .login-container h1 {
+            font-size: 32px;
+            color: #00d4ff;
+            text-shadow: 0 0 15px #00d4ff;
+            margin-bottom: 10px;
+        }
+
+        .login-container h2 {
+            font-size: 18px;
+            color: #ccc;
+            margin-bottom: 40px;
+            font-weight: normal;
+        }
+
+        .input-group {
+            margin-bottom: 30px;
+        }
+
+        .input-group label {
+            display: block;
+            text-align: left;
+            color: #aaa;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid #333;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #00d4ff;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.5);
+        }
+
+        .login-btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+
+        .error-msg {
+            background: rgba(255, 77, 77, 0.2);
+            border: 1px solid #ff4d4d;
+            color: #ff6b6b;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .attempts-info {
+            color: #ffaa00;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+
+        .locked-msg {
+            color: #ff4d4d;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h1>🌱</h1>
+        <h2>北繁智芯</h2>
+        
+        {% if error %}
+        <div class="error-msg">{{ error }}</div>
+        {% endif %}
+        
+        {% if locked %}
+        <div class="locked-msg">
+            🔒 账户已被临时锁定<br>
+            <small>请稍后再试</small>
+        </div>
+        {% else %}
+        <form method="POST">
+            <div class="input-group">
+                <label>请输入密码</label>
+                <input type="password" name="password" placeholder="请输入密码..." required autofocus>
+            </div>
+            <button type="submit" class="login-btn">登 录</button>
+        </form>
+        
+        {% if attempts_left is defined and attempts_left > 0 %}
+        <div class="attempts-info">
+            剩余尝试次数：{{ attempts_left }}
+        </div>
+        {% endif %}
+        {% endif %}
+    </div>
+</body>
+</html>

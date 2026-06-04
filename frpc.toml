@@ -1,0 +1,10 @@
+[common]
+serverAddr = "8.137.156.103"
+serverPort = 7000
+
+[[proxies]]
+name = "camera_stream"
+type = "tcp"
+localIP = "127.0.0.1"
+localPort = 8080
+remotePort = 8081

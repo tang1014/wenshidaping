@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>摄像头测试</title>
+    <style>
+        body {
+            font-family: "Microsoft Yahei", Arial;
+            background-color: #f0f0f0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        #videoCanvas {
+            display: block;
+            margin: 20px auto;
+            border: 2px solid #333;
+            border-radius: 5px;
+        }
+        .status {
+            text-align: center;
+            margin: 10px 0;
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📹 温室监控摄像头测试</h1>
+        <div class="status" id="status">正在连接...</div>
+        <canvas id="videoCanvas" width="800" height="600"></canvas>
+        <div class="status">摄像头地址: 172.18.6.100</div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jsmpeg@0.2.12/jsmpeg.min.js"></script>
+    <script>
+        let player = null;
+        
+        try {
+            player = new JSMpeg.Player('ws://localhost:8080/', {
+                canvas: document.getElementById('videoCanvas'),
+                autoplay: true,
+                audio: false
+            });
+            
+            document.getElementById('status').innerHTML = '✅ 连接成功';
+        } catch (error) {
+            console.error('连接失败:', error);
+            document.getElementById('status').innerHTML = '❌ 连接失败，请确保 stream_server.js 已启动';
+        }
+    </script>
+</body>
+</html>

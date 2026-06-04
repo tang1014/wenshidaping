@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>北繁智芯 —— 河西走廊寒旱区玉米制种关键期智能保育与风险预警系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: url('/static/shuju.png') no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+            font-family: "Microsoft Yahei", sans-serif;
+            padding: 15px;
+            min-height: 100vh;
+            background-color: rgba(10, 14, 39, 0.75);
+            background-blend-mode: darken;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            color: #00d4ff;
+            text-shadow: 0 0 12px #00d4ff;
+            margin-bottom: 8px;
+        }
+
+        .time {
+            font-size: 16px;
+            color: #ccc;
+        }
+
+        .source-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+
+        .source-gateway {
+            background: #00ff9d;
+            color: #000;
+        }
+
+        .source-cloud {
+            background: #00d4ff;
+            color: #000;
+        }
+
+        .source-simulation {
+            background: #ffaa00;
+            color: #000;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            max-width: 1920px;
+            margin: 0 auto;
+            padding: 10px;
+            height: calc(100vh - 140px);
+        }
+
+        .card {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .left-panel, .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .inner-card {
+            background: rgba(0, 0, 0, 0.25);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            flex: 1;
+        }
+
+        .card {
+            background: rgba(25, 35, 70, 0.85);
+            border: 1px solid #00d4ff;
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+            backdrop-filter: blur(6px);
+        }
+
+        .card h2 {
+            font-size: 22px;
+            color: #00d4ff;
+            margin-bottom: 18px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #00d4ff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sensor-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .sensor-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+        }
+
+        .sensor-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+            border-color: #00d4ff;
+        }
+
+        .sensor-name {
+            font-size: 14px;
+            color: #aaa;
+            margin-bottom: 6px;
+        }
+
+        .sensor-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #00ff9d;
+        }
+
+        .sensor-unit {
+            font-size: 12px;
+            color: #888;
+            margin-left: 3px;
+        }
+
+        .ai-content {
+            font-size: 13px;
+            line-height: 1.6;
+            color: #fff;
+            white-space: pre-line;
+            min-height: 150px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .fullscreen-btn {
+            position: fixed;
+            top: 15px;
+            right: 120px;
+            background: #00d4ff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .fullscreen-btn:hover {
+            background: #0099cc;
+            transform: scale(1.05);
+        }
+
+        .logout-btn {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .logout-btn:hover {
+            background: linear-gradient(135deg, #ee5a5a 0%, #dd4a4a 100%);
+            transform: scale(1.05);
+        }
+
+        .loading {
+            color: #00d4ff;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .refresh-indicator {
+            font-size: 11px;
+            color: #666;
+            text-align: right;
+            margin-top: 10px;
+        }
+
+        .actuator-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .actuator-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+        }
+
+        .actuator-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+            border-color: #00d4ff;
+        }
+
+        .actuator-name {
+            font-size: 12px;
+            color: #ccc;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .actuator-controls {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+        }
+
+        .actuator-btn {
+            flex: 1;
+            min-width: 50px;
+            padding: 8px 10px;
+            border: none;
+            border-radius: 5px;
+            font-size: 11px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .actuator-btn.on {
+            background: linear-gradient(135deg, #00ff9d 0%, #00cc7a 100%);
+            color: #000;
+        }
+
+        .actuator-btn.off {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            color: #fff;
+        }
+
+        .actuator-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .actuator-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status-message {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .status-message.success {
+            background: rgba(0, 255, 157, 0.2);
+            color: #00ff9d;
+            border: 1px solid rgba(0, 255, 157, 0.3);
+        }
+
+        .status-message.error {
+            background: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+
+        .video-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        #videoCanvas {
+            border: 2px solid #00d4ff;
+            border-radius: 8px;
+            max-width: 100%;
+        }
+
+        .camera-status {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 13px;
+            color: #aaa;
+        }
+
+        @media (max-width: 1200px) {
+            .sensor-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .actuator-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            .sensor-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .actuator-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .header h1 {
+                font-size: 24px;
+            }
+            .fullscreen-btn, .logout-btn {
+                position: static;
+                display: inline-block;
+                margin: 5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <button class="fullscreen-btn" onclick="toggleFullscreen()">全屏显示</button>
+    <button class="logout-btn" onclick="logout()">退出登录</button>
+
+    <div class="header">
+        <h1>北繁智芯 —— 河西走廊寒旱区玉米制种关键期智能保育与风险预警系统</h1>
+        <div class="time" id="time"></div>
+        <div style="margin-top: 6px;">
+            <span>数据来源：</span>
+            <span id="sourceBadge" class="source-badge source-simulation">加载中...</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 左边大框 -->
+        <div class="card">
+            <h2>🌱 温室环境监测</h2>
+            <div class="left-panel">
+                <div class="inner-card">
+                    <h3 style="color: #00d4ff; margin-top:0; margin-bottom:15px;">📊 实时传感器数据</h3>
+                    <div class="sensor-grid" id="sensorGrid">
+                        <div class="sensor-item">
+                            <div class="sensor-name">温度</div>
+                            <div class="sensor-value loading">--</div>
+                        </div>
+                        <div class="sensor-item">
+                            <div class="sensor-name">湿度</div>
+                            <div class="sensor-value loading">--</div>
+                        </div>
+                        <div class="sensor-item">
+                            <div class="sensor-name">PM2.5</div>
+                            <div class="sensor-value loading">--</div>
+                        </div>
+                        <div class="sensor-item">
+                            <div class="sensor-name">风速</div>
+                            <div class="sensor-value loading">--</div>
+                        </div>
+                        <div class="sensor-item">
+                            <div class="sensor-name">光照</div>
+                            <div class="sensor-value loading">--</div>
+                        </div>
+                        <div class="sensor-item">
+                            <div class="sensor-name">大气压</div>
+                            <div class="sensor-value loading">--</div>
+                        </div>
+                    </div>
+                    <div class="refresh-indicator" id="refreshTime">最后更新: --</div>
+                </div>
+
+                <div class="inner-card">
+                    <h3 style="color: #00d4ff; margin-top:0; margin-bottom:15px;">🤖 AI 智能分析</h3>
+                    <div class="ai-content" id="aiContent">
+                        正在连接数据来源...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右边大框 -->
+        <div class="card">
+            <h2>🎥 温室监控与控制</h2>
+            <div class="right-panel">
+                <div class="inner-card">
+                    <h3 style="color: #00d4ff; margin-top:0; margin-bottom:15px;">📹 实时监控画面</h3>
+                    <div class="video-container">
+                        <canvas id="videoCanvas" width="480" height="270"></canvas>
+                    </div>
+                    <div class="camera-status" id="cameraStatus">正在连接摄像头...</div>
+                </div>
+
+                <div class="inner-card">
+                    <h3 style="color: #00d4ff; margin-top:0; margin-bottom:15px;">🎮 执行器控制</h3>
+                    <div class="actuator-grid" id="actuatorGrid">
+                        <div class="actuator-item">
+                            <div class="actuator-name">风扇</div>
+                            <div class="actuator-controls">
+                                <button class="actuator-btn on" onclick="controlActuator('m_fan', 1)">开</button>
+                                <button class="actuator-btn off" onclick="controlActuator('m_fan', 0)">关</button>
+                            </div>
+                        </div>
+                        <div class="actuator-item">
+                            <div class="actuator-name">路灯</div>
+                            <div class="actuator-controls">
+                                <button class="actuator-btn on" onclick="controlActuator('m_lamp', 1)">开</button>
+                                <button class="actuator-btn off" onclick="controlActuator('m_lamp', 0)">关</button>
+                            </div>
+                        </div>
+                        <div class="actuator-item">
+                            <div class="actuator-name">报警黄灯</div>
+                            <div class="actuator-controls">
+                                <button class="actuator-btn on" onclick="controlActuator('m_strobe_yellow', 1)">开</button>
+                                <button class="actuator-btn off" onclick="controlActuator('m_strobe_yellow', 0)">关</button>
+                            </div>
+                        </div>
+                        <div class="actuator-item">
+                            <div class="actuator-name">打开温室大门</div>
+                            <div class="actuator-controls">
+                                <button class="actuator-btn on" onclick="controlActuator('m_pushrod_putt', 1)">开</button>
+                                <button class="actuator-btn off" onclick="controlActuator('m_pushrod_putt', 0)">关</button>
+                            </div>
+                        </div>
+                        <div class="actuator-item">
+                            <div class="actuator-name">关闭温室大门</div>
+                            <div class="actuator-controls">
+                                <button class="actuator-btn on" onclick="controlActuator('m_pushrod_back', 1)">开</button>
+                                <button class="actuator-btn off" onclick="controlActuator('m_pushrod_back', 0)">关</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="actuatorStatus"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/jsmpeg.min.js"></script>
+    <script>
+        console.log('页面已加载');
+        console.log('JSMpeg是否已加载:', typeof JSMpeg);
+        
+        const unitMap = {
+            "温度": "℃",
+            "湿度": "%",
+            "PM2.5": "",
+            "风速": "m/s",
+            "光照": "lux",
+            "大气压": "hPa"
+        };
+
+        function updateTime() {
+            const now = new Date();
+            document.getElementById("time").innerText = now.toLocaleString("zh-CN");
+        }
+        updateTime();
+        setInterval(updateTime, 1000);
+
+        let currentSource = "simulation";
+
+        function updateSourceBadge(source) {
+            let displaySource = source;
+            let badgeClass = source;
+            let displayText = "";
+            
+            // 处理后端返回的中文来源
+            if (source === "云平台") {
+                displaySource = "cloud";
+                badgeClass = "cloud";
+                displayText = "☁️ 云平台";
+            } else if (source === "云平台离线") {
+                displaySource = "simulation";
+                badgeClass = "simulation";
+                displayText = "⚠️ 云平台离线";
+            } else if (source === "网关" || source === "gateway") {
+                displaySource = "gateway";
+                badgeClass = "gateway";
+                displayText = "📶 本地网关";
+            } else {
+                displaySource = "simulation";
+                badgeClass = "simulation";
+                displayText = "🔧 模拟数据";
+            }
+            
+            currentSource = displaySource;
+            const badge = document.getElementById("sourceBadge");
+            badge.className = `source-badge source-${badgeClass}`;
+            badge.textContent = displayText;
+            updateActuatorButtons();
+        }
+
+        function updateActuatorButtons() {
+            const buttons = document.querySelectorAll('.actuator-btn');
+            const isRealSource = currentSource !== 'simulation';
+            
+            buttons.forEach(btn => {
+                btn.disabled = !isRealSource;
+            });
+            
+            const statusDiv = document.getElementById('actuatorStatus');
+            if (!isRealSource) {
+                statusDiv.innerHTML = '<div class="status-message error">⚠️ 云平台设备离线，执行器控制功能暂不可用。</div>';
+            } else {
+                statusDiv.innerHTML = '';
+            }
+        }
+
+        function loadData() {
+            fetch("/api/data")
+                .then(res => res.json())
+                .then(data => {
+                    const sensorGrid = document.getElementById("sensorGrid");
+                    let html = "";
+                    for (let [name, val] of Object.entries(data.sensor)) {
+                        const unit = unitMap[name] || "";
+                        html += `
+                        <div class="sensor-item">
+                            <div class="sensor-name">${name}</div>
+                            <div class="sensor-value">${val}<span class="sensor-unit">${unit}</span></div>
+                        </div>`;
+                    }
+                    sensorGrid.innerHTML = html;
+                    document.getElementById("aiContent").innerText = data.ai;
+                    updateSourceBadge(data.source);
+                    document.getElementById("refreshTime").textContent = "最后更新: " + new Date().toLocaleTimeString("zh-CN");
+                })
+                .catch(err => {
+                    console.error("数据加载失败:", err);
+                    document.getElementById("aiContent").innerText = "⚠️ 连接服务器失败，请检查网络";
+                    updateSourceBadge("simulation");
+                });
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        function logout() {
+            if (confirm('确定要退出登录吗？')) {
+                window.location.href = '/logout';
+            }
+        }
+
+        let isSendingCommand = false;
+
+        function controlActuator(apiTag, value) {
+            if (isSendingCommand) {
+                showStatus('请稍候，正在执行上一条命令...', 'error');
+                return;
+            }
+
+            isSendingCommand = true;
+            showStatus('正在发送命令...', 'success');
+
+            fetch("/api/actuator/control", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    api_tag: apiTag,
+                    value: value
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showStatus(`✅ 命令发送成功: ${data.message}`, 'success');
+                } else {
+                    showStatus(`❌ 命令发送失败: ${data.message}`, 'error');
+                }
+            })
+            .catch(err => {
+                console.error("控制执行器失败:", err);
+                showStatus('❌ 连接服务器失败，请检查网络', 'error');
+            })
+            .finally(() => {
+                isSendingCommand = false;
+            });
+        }
+
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('actuatorStatus');
+            statusDiv.innerHTML = `<div class="status-message ${type}">${message}</div>`;
+            
+            setTimeout(() => {
+                statusDiv.innerHTML = '';
+            }, 3000);
+        }
+
+        function initCamera() {
+            const cameraStatus = document.getElementById('cameraStatus');
+            
+            console.log('准备初始化摄像头...');
+            console.log('JSMpeg:', typeof JSMpeg);
+            console.log('当前访问地址:', window.location.hostname);
+            
+            if (typeof JSMpeg === 'undefined') {
+                cameraStatus.innerHTML = '⚠️ JSMpeg库未加载，请检查网络连接';
+                console.error('JSMpeg库未找到');
+                return;
+            }
+            
+            // 自动判断使用哪个WebSocket地址
+            let wsUrl = '';
+            const hostname = window.location.hostname;
+            
+            if (hostname === 'localhost' || hostname === '127.0.0.1') {
+                // 本地环境
+                wsUrl = 'ws://localhost:8080/';
+            } else {
+                // 服务器环境 - 使用 frp 映射的端口
+                wsUrl = 'ws://' + hostname + ':8081/';
+            }
+            
+            console.log('使用WebSocket地址:', wsUrl);
+            
+            try {
+                console.log('正在连接WebSocket...');
+                const player = new JSMpeg.Player(wsUrl, {
+                    canvas: document.getElementById('videoCanvas'),
+                    autoplay: true,
+                    audio: false,
+                    onVideoDecode: function() {
+                        cameraStatus.innerHTML = '✅ 摄像头已连接';
+                    },
+                    onError: function(error) {
+                        console.error('WebSocket连接错误:', error);
+                        cameraStatus.innerHTML = '⚠️ 摄像头连接失败，请检查frp是否运行';
+                    }
+                });
+                
+                cameraStatus.innerHTML = '🔄 正在连接摄像头...';
+                console.log('WebSocket连接已建立');
+                
+            } catch (error) {
+                console.error('摄像头连接失败:', error);
+                cameraStatus.innerHTML = '⚠️ 摄像头未连接，请确保流媒体服务已启动';
+            }
+        }
+
+        window.onload = function () {
+            updateActuatorButtons();
+            loadData();
+            setInterval(loadData, 15000);  // 15秒刷新一次
+            
+            // 稍微延迟一下初始化摄像头，确保jsmpeg加载完成
+            setTimeout(initCamera, 500);
+        };
+    </script>
+</body>
+</html>
